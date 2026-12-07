@@ -1,0 +1,61 @@
+name: build
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-server:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm test
+        working-directory: server
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile
+        shell: powershell
+        env:
+          CONFIGURED_BROKER: ${{ vars.REMOTE4K_URL }}
+          IS_RELEASE: ${{ startsWith(github.ref, 'refs/tags/v') }}
+        run: |
+          $origin = $env:CONFIGURED_BROKER
+          if (-not $origin) {
+            if ($env:IS_RELEASE -eq 'true') { throw 'Set repository variable REMOTE4K_URL before releasing.' }
+            $origin = 'https://example.invalid'
+          }
+          .\scripts\build.ps1 -BrokerUrl $origin
+      - name: Verify gateway
+        shell: powershell
+        run: .\scripts\test-gateway.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Remote4K-windows-x64
+          path: dist/
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [verify-server, build-windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Remote4K-windows-x64
+          path: dist
+      - name: Attach files to a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --generate-notes dist/Remote4K.exe dist/SHA256SUMS.txt

@@ -1,0 +1,6 @@
+/dist/
+/server/data/
+/.env
+.env.local
+*.user
+*.log

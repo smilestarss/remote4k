@@ -1,0 +1,32 @@
+services:
+  broker:
+    image: node:24-alpine
+    working_dir: /app
+    command: ["node", "index.mjs"]
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8765
+      REMOTE4K_URL: ${REMOTE4K_URL:?Set REMOTE4K_URL}
+      REMOTE4K_DB: /data/state.json
+      REMOTE4K_MAX_DEVICES: ${REMOTE4K_MAX_DEVICES:-12}
+      TS_CLIENT_ID: ${TS_CLIENT_ID:?Set TS_CLIENT_ID}
+      TS_CLIENT_SECRET: ${TS_CLIENT_SECRET:?Set TS_CLIENT_SECRET}
+    volumes:
+      - ../server:/app:ro
+      - broker_data:/data
+    restart: unless-stopped
+  https:
+    image: caddy:2-alpine
+    environment:
+      REMOTE4K_URL: ${REMOTE4K_URL:?Set REMOTE4K_URL}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    restart: unless-stopped
+
+volumes:
+  broker_data:
+  caddy_data:

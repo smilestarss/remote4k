@@ -1,0 +1,12 @@
+{
+  "name": "remote4k-broker",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node index.mjs",
+    "test": "node --test broker.test.mjs"
+  }
+}

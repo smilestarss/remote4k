@@ -1,0 +1,9 @@
+{
+  "tagOwners": { "tag:remote4k": ["autogroup:admin"] },
+  "grants": [
+    { "src": ["tag:remote4k"], "dst": ["tag:remote4k"], "ip": ["tcp:42118"] }
+  ],
+  "tests": [
+    { "src": "tag:remote4k", "accept": ["tag:remote4k:42118"], "deny": ["tag:remote4k:42119", "tag:remote4k:3389"] }
+  ]
+}
