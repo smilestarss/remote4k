@@ -16,9 +16,22 @@
 
 ## 2. 在被控电脑上设置
 
+### 先复制 Tailscale IP
+
+打开设备列表，找到被控电脑那一行，在 **Addresses** 列打开下拉菜单，点 **100.** 开头的 **IPv4** 地址即可复制。设备名称可在 Windows 的 **设置 → 系统 → 关于** 查看。[打开 Tailscale 设备列表](https://login.tailscale.com/admin/machines)
+
+![图 1：在 Tailscale 的 Machines 列表定位被控电脑，再到 Addresses 列选择 IPv4 复制](docs/images/01-tailscale-copy-ip.png)
+
+[截图来源：Tailscale 官方设备列表示例](https://tailscale.com/docs/features/access-control/device-management/how-to/filter)
+
+### 再开启 RustDesk 直连
+
 1. 在 RustDesk 打开 **设置 → 安全 → 解锁安全设置**，勾选 **允许 IP 直接访问**。端口保持 **21118**。
 2. 在同一页的密码区启用 **固定密码**，设一个专用密码。
-3. 找到这台电脑，复制 **100.** 开头的 IPv4 地址。设备名称可在 Windows 的 **设置 → 系统 → 关于** 查看。[打开 Tailscale 设备列表](https://login.tailscale.com/admin/machines)
+
+![图 2：RustDesk 设置页左侧选安全，右侧勾选允许 IP 直接访问](docs/images/02-rustdesk-direct-access.png)
+
+[截图来源：RustDesk 官方 Wiki](https://github.com/rustdesk/rustdesk/wiki/FAQ#i-only-use-rustdesk-for-a-few-devices-on-my-local-network-with-no-internet-connectivity-can-i-still-use-rustdesk-with-direct-ip-access)
 
 ## 3. 在主控电脑上连接
 
@@ -29,6 +42,10 @@
 ```text
 100.100.123.123:21118
 ```
+
+![图 3：在 RustDesk 右侧填写被控电脑的 Tailscale IP 和冒号后的 21118，再点连接](docs/images/03-rustdesk-enter-address.png)
+
+[截图来源：RustDesk 官方客户端文档](https://rustdesk.com/docs/en/client/#usage)
 
 **验收：** 看到桌面后试着移动鼠标。再让主控电脑连手机热点，重新连接一次。之后可以从 RustDesk 的 **最近访问过** 里打开这台电脑。
 
